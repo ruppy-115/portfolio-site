@@ -1,36 +1,32 @@
-// ───────── ここを書きかえると中身が変わります（今はすべて見本） ─────────
+// ───────── ここを書きかえると中身が変わります ─────────
 const DATA = {
   name: 'るな',
+  bar: 'BAR rivage', // 店名。変えるときは index.html の title と h1 も
   about: [
     ['名前', 'るな', ''],
-    ['やっていること', 'ここに一言', '仕事や学校、いま力を入れていることなど'],
-    ['ひとことで言うと', 'ここに一言', '初対面の人に覚えてほしいこと'],
-    ['話しかけるなら', 'ここに話題', 'これを聞かれるとうれしい、という話題'],
+    ['やっていること', '株式会社L&E Groupのエンジニア', ''],
+    [
+      'SNS',
+      // url にプロフィールのURLを入れるとリンクになります。空のあいだは「準備中」と出ます
+      [
+        { icon: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/t.runa_1105' },
+        { icon: 'x', label: 'X', url: 'https://x.com/ruppydesu' },
+      ],
+      '',
+    ],
+    ['最近頑張りたいこと', 'AIの勉強', ''],
   ],
   career: [
-    ['20XX年', '学校を卒業', '学校名と、学んだことが入ります'],
-    ['20XX年', 'はじめての仕事', '会社名と、担当したことが入ります'],
-    ['20XX年', '転機になった出来事', 'がんばったことや、できるようになったこと'],
-    ['いま', '現在の仕事', 'いましていることと、これからやりたいこと'],
+    ['2024年', '株式会社L&E Group', 'SEOメディア事業部所属 インターン'],
+    ['2026年', '慶應義塾大学文学部卒業', '社会学を専攻'],
+    ['いま', '株式会社L&E Group', 'プロダクト開発部所属'],
   ],
   hobby: [
-    ['いつもの', 'よくすること', '週末や仕事のあとに、ついやっていること'],
-    ['本日の一杯', '最近ハマっていること', '始めたきっかけや、おもしろいところ'],
-    ['年代もの', '長く続けていること', '何年続けているか、好きな理由'],
-    ['裏メニュー', '意外な趣味', '話のきっかけになりそうなもの'],
+    ['音楽を聴く', 'あたたかい曲が好き', '奇妙礼太郎さん、星野源さん...'],
+    ['ゲームをする', 'スプラトゥーン', 'わかばシューター好き'],
+    ['楽器演奏', 'サックス', '中高では吹奏楽、大学ではFunkやSoul'],
+    ['その他', 'アニメ、漫画も好き', '『暗殺教室』、『亜人』が好き'],
   ],
-  steps: {
-    goal: 8000,
-    days: [
-      ['水', 6240],
-      ['木', 8115],
-      ['金', 9032],
-      ['土', 3480],
-      ['日', 5210],
-      ['月', 7724],
-      ['今日', 5860],
-    ],
-  },
 };
 
 // ───────── 曲。1文字列=1小節（8分音符×8）、-はのばす、.は休み ─────────
@@ -330,50 +326,76 @@ $('line').onclick = () => {
   $('line').textContent = full;
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt() + ';');
+// SNSのアイコン。#の場所をドットで塗る
+const ICON = {
+  instagram: [
+    '..########..',
+    '.#........#.',
+    '#.......##.#',
+    '#...####.#.#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#..#....#..#',
+    '#...####...#',
+    '#..........#',
+    '.#........#.',
+    '..########..',
+  ],
+  x: [
+    '####......##',
+    '#..#.....##.',
+    '.#..#...##..',
+    '.##.##.##...',
+    '..#..###....',
+    '...#..#.....',
+    '....#..#....',
+    '...###..#...',
+    '..##.##.##..',
+    '.##...#..#..',
+    '##.....#..#.',
+    '#......####.',
+  ],
+};
+const icon = (k) =>
+  `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ICON[k]
+    .map((r, y) => [...r].map((c, x) => (c == '#' ? `M${x} ${y}h1v1h-1z` : '')).join(''))
+    .join('')}"/></svg>`;
+const sns = (a) =>
+  a
+    .map(({ icon: k, label, url }) =>
+      url
+        ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon(k)}${esc(label)}</a>`
+        : `<p class="sns off">${icon(k)}${esc(label)}（準備中）</p>`,
+    )
+    .join('');
 const rows = (a) =>
   '<dl>' +
   a
     .map(
       ([k, h, d]) =>
-        `<div><dt>${esc(k)}</dt><dd>${esc(h)}${d ? `<span>${esc(d)}</span>` : ''}</dd></div>`,
+        `<div><dt>${esc(k)}</dt><dd>${Array.isArray(h) ? sns(h) : esc(h)}${d ? `<span>${esc(d)}</span>` : ''}</dd></div>`,
     )
     .join('') +
   '</dl>';
-const S = DATA.steps,
-  today = S.days.at(-1)[1],
-  max = Math.max(...S.days.map((d) => d[1]));
 const VIEWS = {
   about: {
     h: DATA.name + 'のこと',
-    n: '見本です。本人の言葉に入れ替えます。',
+    n: 'はじめましての方へ。',
     b: () => rows(DATA.about),
     s: `${DATA.name}のことかい？ うちの常連でね。まあ、これを読んでごらん。`,
   },
   career: {
     h: '経歴',
-    n: '見本です。年と出来事は仮のものです。',
+    n: 'これまでと、いま。',
     b: () => rows(DATA.career),
     s: 'ここまでの道のりか。ボトルの年数みたいに、味が出てるだろう。',
   },
   hobby: {
     h: '趣味のお品書き',
-    n: '見本です。好きなものを4つほど並べます。',
+    n: '気になるものがあれば、話しかけてください。',
     b: () => rows(DATA.hobby),
     s: '好きなものの話は、いい酒のつまみになる。気になるのはあるかい？',
-  },
-  steps: {
-    h: '今日の歩数',
-    n: '見本の数字です。歩いたぶんだけ、カウンターのグラスが満ちます。',
-    s: '今日はどれだけ歩いたかな。グラスを見れば分かるさ。',
-    b: () =>
-      `<p class="big">${today.toLocaleString()}<small> 歩</small></p><p class="note">目標 ${S.goal.toLocaleString()} 歩の ${Math.round((today / S.goal) * 100)}%</p><ul class="bars">` +
-      S.days
-        .map(
-          ([d, v]) =>
-            `<li><span>${esc(d)}</span><i style="width:${(v / max) * 100}%"></i><span>${v.toLocaleString()}</span></li>`,
-        )
-        .join('') +
-      '</ul>',
   },
 };
 
@@ -415,17 +437,17 @@ const decode = (t) => {
 const rank = () => (visits >= 10 ? 3 : visits >= 5 ? 2 : visits >= 2 ? 1 : 0),
   RANK = ['はじめてのお客', '顔なじみ', '常連', 'いちばん奥の席の人'];
 const HELLO = [
-  'いらっしゃい。はじめて見る顔だね。ここはNの店だ。……音楽、かけてもいいかい？',
+  'いらっしゃい。はじめて見る顔だね。ここは「N」。……音楽、かけてもいいかい？',
   'おや、V回目だね。覚えてるよ。今夜も一曲、かけようか？',
   'V回目か。もう席は決まってるんだろう？ いつものように、一曲いくかい？',
   'V回目。……おかえり。今夜は少し、深い話でもしようか。まずは一曲。',
 ];
-const hello = () => HELLO[rank()].replace('N', DATA.name).replace('V', visits);
+const hello = () => HELLO[rank()].replace('N', DATA.bar).replace('V', visits);
 VIEWS.card = {
   h: '会員証',
   n: '来店回数はこのブラウザが覚えています。合言葉は、別の端末や記録が消えたとき用です。',
   s: 'うちの会員証だ。この合言葉を言ってくれれば、どこから来ても思い出すよ。',
-  b: () => `<div id="card"><p>BAR ${esc(DATA.name)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p><p>合言葉<strong>${phrase(visits)}</strong></p></div>
+  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p><p>合言葉<strong>${phrase(visits)}</strong></p></div>
  <div class="row"><button id="copy">合言葉をコピー</button></div>
  <label for="word">合言葉を伝える</label><form class="row" id="tell"><input id="word" autocomplete="off" placeholder="例 みかづき・レモン・ソーダ"><button>伝える</button></form>
  <p class="note" style="margin:0">たたき台の確認用：来店回数を変えてみる</p><div class="row" style="margin-bottom:0">${[1, 3, 5, 10].map((n) => `<button data-v="${n}">${n}回目</button>`).join('')}</div>`,
@@ -477,12 +499,23 @@ const MENU = {
   ],
   home: () => [
     [DATA.name + 'ってどんな人？', go('about')],
-    ['経歴を聞く', go('career')],
-    ['趣味を聞く', go('hobby')],
-    ['今日の歩数', go('steps')],
     ['曲を変えて', go('music')],
     ['マスターと話す', chat],
     ['会員証', go('card')],
+  ],
+  // 経歴と趣味は「るなってどんな人？」の中から開く
+  about: () => [
+    ['経歴を聞く', go('career')],
+    ['趣味を聞く', go('hobby')],
+    ['もどる', go('bar')],
+  ],
+  career: () => [
+    ['趣味を聞く', go('hobby')],
+    ['もどる', go('about')],
+  ],
+  hobby: () => [
+    ['経歴を聞く', go('career')],
+    ['もどる', go('about')],
   ],
   card: () => [
     [
@@ -505,16 +538,16 @@ const CHAT = [
     '何度か通ってくれたら、もう少し深い話をしよう。',
   ],
   [
-    '顔なじみには、少しだけ。……（見本）ここに、' + DATA.name + 'のちょっとした失敗談が入る。',
-    'カウンターのグラスは、よく歩いた日ほど満ちるんだ。ふしぎだろう。',
+    '顔なじみには、少しだけ。……' + DATA.name + 'はね、カレーを焦がしたことがあるんだ。',
+    'カウンターのグラスかい？ あれは、' + DATA.name + 'のぶんさ。いつ来てもいいように、出してあるんだ。',
   ],
   [
-    '常連さんだから話すがね。……（見本）ここに、' + DATA.name + 'が大切にしていることが入る。',
-    '（見本）ここに、いまの仕事を選んだ本当の理由が入る。',
+    '常連さんだから話すがね。……' + DATA.name + 'が大切にしているのは、「自分にされて嫌なことはしない」ことさ。',
+    'いまの仕事を選んだ理由かい？ どこでも誰かの役に立てる人になりたいと思ったから、だそうだ。',
   ],
   [
-    'ここだけの話だ。……（見本）ここに、' + DATA.name + 'がいつか叶えたい夢が入る。',
-    '（見本）ここに、親しい人しか知らない話が入る。',
+    'ここだけの話だ。……' + DATA.name + 'には、いつか喫茶店を開きたいって夢があるんだよ。',
+    '親しい人しか知らない話だがね。……' + DATA.name + 'は、自転車に乗りながらよく歌っているんだ。',
   ],
 ];
 let ci = 0;
@@ -542,24 +575,12 @@ function show() {
   const id = location.hash.slice(1),
     v = VIEWS[id];
   panel(v);
-  if (id == 'card') say(v.s, MENU.card());
-  else if (v)
-    say(v.s, [
-      ...Object.keys(VIEWS)
-        .filter((k) => k != id && k != 'card')
-        .map((k) => [
-          { about: DATA.name + 'のこと', career: '経歴', hobby: '趣味', steps: '歩数' }[k],
-          go(k),
-        ]),
-      ['曲を変えて', go('music')],
-      ['もどる', go('bar')],
-    ]);
+  if (v) say(v.s, MENU[id]());
   else if (id == 'music') say('曲かい？ どんな気分か、選んでくれ。', MENU.music());
   else say('さて、ほかに聞きたいことは？', MENU.home());
 }
 addEventListener('hashchange', show);
 $('hMaster').onclick = $('hDisc').onclick = go('music');
-$('hGlass').onclick = go('steps');
 $('sound').onclick = () => (playing ? stop() : start(cur));
 addEventListener('keydown', (e) => {
   const b = [...$('menu').children],
@@ -616,7 +637,6 @@ function fit() {
     (e.style.cssText = `left:${(TX + x) * K}px;top:${(CY + y) * K}px;width:${a * K}px;height:${b * K}px`);
   put($('hMaster'), -25, -76, 50, 74);
   put($('hDisc'), -73, -24, 42, 30);
-  put($('hGlass'), 40, -28, 26, 32);
   bgKey = '';
   draw();
 }
@@ -628,9 +648,14 @@ function text(g, s, x, y, c) {
   t.font = '16px DotGothic16,monospace';
   t.textBaseline = 'top';
   t.fillStyle = '#fff';
-  t.fillText(s, 0, 1);
-  const w = Math.ceil(t.measureText(s).width),
-    d = t.getImageData(0, 0, 160, 20).data;
+  let w = 0;
+  for (const ch of s) {
+    // となりの字とくっつかないよう、1ドットずつあける
+    t.fillText(ch, w, 1);
+    w += Math.round(t.measureText(ch).width) + 1;
+  }
+  w--;
+  const d = t.getImageData(0, 0, 160, 20).data;
   for (let j = 0; j < 20; j++)
     for (let i = 0; i < w; i++)
       if (d[(j * 160 + i) * 4 + 3] > 120) R(g, x - (w >> 1) + i, y + j, 1, 1, c);
@@ -716,15 +741,15 @@ function scene() {
   R(g, sx, sy + n * 33 + 2, sw, CY - sy - n * 33 - 2, '#1b0a12');
   // 看板
   const by = Math.max(9, sy - 9),
-    bw = 92;
-  R(g, CX - bw / 2 - 2, by - 2, bw + 4, 26, '#1d0a14');
-  R(g, CX - bw / 2, by, bw, 22, '#7a2434');
+    bw = 100;
+  R(g, CX - bw / 2 - 2, by - 2, bw + 4, 28, '#1d0a14');
+  R(g, CX - bw / 2, by, bw, 24, '#7a2434');
   R(g, CX - bw / 2, by, bw, 1, '#d8705f');
-  R(g, CX - bw / 2, by + 21, bw, 1, '#4d1322');
+  R(g, CX - bw / 2, by + 23, bw, 1, '#4d1322');
   R(g, CX - bw / 2 + 2, by + 2, bw - 4, 1, '#e9b98a');
-  R(g, CX - bw / 2 + 2, by + 19, bw - 4, 1, '#e9b98a');
-  text(g, 'BAR ' + DATA.name, CX + 1, by + 4, '#3d0f1c');
-  text(g, 'BAR ' + DATA.name, CX, by + 3, '#fff1dc');
+  R(g, CX - bw / 2 + 2, by + 21, bw - 4, 1, '#e9b98a');
+  text(g, DATA.bar, CX + 1, by + 3, '#3d0f1c');
+  text(g, DATA.bar, CX, by + 2, '#fff1dc');
   // 窓（右）
   const wx = CX + sw / 2 + 22,
     wy = CY - 116;
@@ -1000,7 +1025,7 @@ function player(g, x, y, t) {
 function glass(g, x, y) {
   const h = 22,
     w = 15,
-    f = Math.round(Math.min(1, today / S.goal) * (h - 4));
+    f = Math.round(0.73 * (h - 4));
   R(g, x - 3, y, w + 6, 2, '#f0dcc0');
   R(g, x - 3, y + 1, w + 6, 1, '#b79c86');
   R(g, x, y - h, w, h, '#2d6a6c');
@@ -1085,7 +1110,7 @@ setInterval(() => {
 }, 100);
 new ResizeObserver(fit).observe($('stage'));
 document.fonts
-  ?.load('16px DotGothic16', 'BARるな' + DATA.name)
+  ?.load('16px DotGothic16', DATA.bar)
   .then(() => {
     bgKey = '';
     fit();
