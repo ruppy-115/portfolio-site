@@ -1,0 +1,40 @@
+# iPhoneの「ショートカット」から届いた歩数を、steps ブランチの steps.json に保存する。
+# 毎回上書きするので、残るのは最新の1件だけ。
+name: 歩数を受け取る
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 今日の歩数
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: steps
+  cancel-in-progress: true
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: steps.json を保存
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 「8,123」「8123.0」「8123 歩」のどれで届いても数字だけにする
+          # env で渡すと実行ログに歩数が残るので、イベントのファイルから読む
+          n=$(jq -r '.inputs.steps' "$GITHUB_EVENT_PATH" | tr -d ', \n\r' | grep -oE '^[0-9]{1,6}' || true)
+          if [ -z "$n" ] || [ "$((10#$n))" -gt 200000 ]; then
+            echo '::error::歩数を読み取れませんでした'
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/data" && cd "$RUNNER_TEMP/data"
+          printf '{"date":"%s","steps":%d}\n' "$(TZ=Asia/Tokyo date +%F)" "$((10#$n))" > steps.json
+          git init -q -b steps
+          git add steps.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m '歩数を更新'
+          gh auth setup-git
+          git push -q --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" steps

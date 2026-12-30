@@ -27,6 +27,11 @@ const DATA = {
     ['楽器演奏', 'サックス', '中高では吹奏楽、大学ではFunkやSoul'],
     ['その他', 'アニメ、漫画も好き', '『暗殺教室』、『亜人』が好き'],
   ],
+  steps: {
+    goal: 8000, // この歩数でグラスがなみなみになる
+    // iPhoneから届いた歩数の置き場所。読めないあいだ、グラスは飾りになります
+    url: 'https://raw.githubusercontent.com/ruppy-115/portfolio-site/steps/steps.json',
+  },
 };
 
 // ───────── 曲。1文字列=1小節（8分音符×8）、-はのばす、.は休み ─────────
@@ -539,7 +544,7 @@ const CHAT = [
   ],
   [
     '顔なじみには、少しだけ。……' + DATA.name + 'はね、カレーを焦がしたことがあるんだ。',
-    'カウンターのグラスかい？ あれは、' + DATA.name + 'のぶんさ。いつ来てもいいように、出してあるんだ。',
+    'カウンターのグラスかい？ あれは、' + DATA.name + 'のぶんさ。歩いたぶんだけ、満ちるんだよ。',
   ],
   [
     '常連さんだから話すがね。……' + DATA.name + 'が大切にしているのは、「自分にされて嫌なことはしない」ことさ。',
@@ -550,6 +555,32 @@ const CHAT = [
     '親しい人しか知らない話だがね。……' + DATA.name + 'は、自転車に乗りながらよく歌っているんだ。',
   ],
 ];
+
+// ───────── 歩数。カウンターのグラスの量と、押したときのセリフが変わる ─────────
+let walk = null; // { steps, ago } ago は何日前の歩数か
+function loadSteps() {
+  fetch(DATA.steps.url, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), // 日本の日付
+        ago = Math.round((Date.parse(today) - Date.parse(d?.date)) / 864e5);
+      // 1週間より古い歩数は使わない
+      walk = Number.isInteger(d?.steps) && d.steps >= 0 && ago >= 0 && ago < 7 ? { steps: d.steps, ago } : null;
+      draw();
+    })
+    .catch(() => {});
+}
+function glassTalk() {
+  if (!walk) return `これは、${DATA.name}のぶんさ。いつ来てもいいように、出してあるんだ。`;
+  const { steps, ago } = walk,
+    r = steps / DATA.steps.goal,
+    n = steps.toLocaleString('ja-JP'),
+    day = ['今日', '昨日'][ago] ?? `${ago}日前`;
+  if (r >= 1) return `${day}の${DATA.name}は、${n}歩。よく歩いたから、なみなみだ。`;
+  if (ago) return `${day}の${DATA.name}は、${n}歩。${r >= 0.5 ? 'わるくない量だろう。' : 'のんびりした日もあるさ。'}`;
+  if (r >= 0.5) return `今日の${DATA.name}は、いまのところ${n}歩。折り返しは、過ぎたようだな。`;
+  return `今日の${DATA.name}は、いまのところ${n}歩。グラスは、まだこれからさ。`;
+}
 let ci = 0;
 function chat() {
   const c = CHAT[rank()];
@@ -581,6 +612,7 @@ function show() {
 }
 addEventListener('hashchange', show);
 $('hMaster').onclick = $('hDisc').onclick = go('music');
+$('hGlass').onclick = () => home(glassTalk());
 $('sound').onclick = () => (playing ? stop() : start(cur));
 addEventListener('keydown', (e) => {
   const b = [...$('menu').children],
@@ -637,6 +669,7 @@ function fit() {
     (e.style.cssText = `left:${(TX + x) * K}px;top:${(CY + y) * K}px;width:${a * K}px;height:${b * K}px`);
   put($('hMaster'), -25, -76, 50, 74);
   put($('hDisc'), -73, -24, 42, 30);
+  put($('hGlass'), 40, -28, 26, 32);
   bgKey = '';
   draw();
 }
@@ -1052,15 +1085,18 @@ function player(g, x, y, t) {
 function glass(g, x, y) {
   const h = 22,
     w = 15,
-    f = Math.round(0.73 * (h - 4));
+    f = Math.round((walk ? Math.min(1, walk.steps / DATA.steps.goal) : 0.73) * (h - 4));
   R(g, x - 3, y, w + 6, 2, '#f0dcc0');
   R(g, x - 3, y + 1, w + 6, 1, '#b79c86');
   R(g, x, y - h, w, h, '#2d6a6c');
   R(g, x + 1, y - 2 - f, w - 2, f, '#f2a24b');
   R(g, x + w - 4, y - 2 - f, 3, f, '#c86f35');
-  R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
-  R(g, x + 4, y - f, 4, 4, '#ffd08a');
-  R(g, x + 4, y - f, 3, 1, '#fff6da');
+  if (f) R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
+  if (f > 5) {
+    // 氷
+    R(g, x + 4, y - f, 4, 4, '#ffd08a');
+    R(g, x + 4, y - f, 3, 1, '#fff6da');
+  }
   R(g, x, y - h, 1, h, '#c4f0ea');
   R(g, x + w - 1, y - h, 1, h, '#7cc4bd');
   R(g, x, y - 2, w, 2, '#a5ded6');
@@ -1136,6 +1172,8 @@ setInterval(() => {
     draw.p = playing;
   }
 }, 100);
+loadSteps();
+setInterval(loadSteps, 6e5);
 new ResizeObserver(fit).observe($('stage'));
 document.fonts
   ?.load('16px DotGothic16', DATA.bar)
