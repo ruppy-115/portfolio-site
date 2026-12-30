@@ -1,4 +1,4 @@
-// ───────── ここを書きかえると中身が変わります（歩数だけ見本） ─────────
+// ───────── ここを書きかえると中身が変わります ─────────
 const DATA = {
   name: 'るな',
   about: [
@@ -26,18 +26,6 @@ const DATA = {
     ['楽器演奏', 'サックス', '中高では吹奏楽、大学ではFunkやSoul'],
     ['その他', 'アニメ、漫画も好き', '『暗殺教室』、『亜人』が好き'],
   ],
-  steps: {
-    goal: 8000,
-    days: [
-      ['水', 6240],
-      ['木', 8115],
-      ['金', 9032],
-      ['土', 3480],
-      ['日', 5210],
-      ['月', 7724],
-      ['今日', 5860],
-    ],
-  },
 };
 
 // ───────── 曲。1文字列=1小節（8分音符×8）、-はのばす、.は休み ─────────
@@ -389,9 +377,6 @@ const rows = (a) =>
     )
     .join('') +
   '</dl>';
-const S = DATA.steps,
-  today = S.days.at(-1)[1],
-  max = Math.max(...S.days.map((d) => d[1]));
 const VIEWS = {
   about: {
     h: DATA.name + 'のこと',
@@ -410,20 +395,6 @@ const VIEWS = {
     n: '気になるものがあれば、話しかけてください。',
     b: () => rows(DATA.hobby),
     s: '好きなものの話は、いい酒のつまみになる。気になるのはあるかい？',
-  },
-  steps: {
-    h: '今日の歩数',
-    n: '見本の数字です。歩いたぶんだけ、カウンターのグラスが満ちます。',
-    s: '今日はどれだけ歩いたかな。グラスを見れば分かるさ。',
-    b: () =>
-      `<p class="big">${today.toLocaleString()}<small> 歩</small></p><p class="note">目標 ${S.goal.toLocaleString()} 歩の ${Math.round((today / S.goal) * 100)}%</p><ul class="bars">` +
-      S.days
-        .map(
-          ([d, v]) =>
-            `<li><span>${esc(d)}</span><i style="width:${(v / max) * 100}%"></i><span>${v.toLocaleString()}</span></li>`,
-        )
-        .join('') +
-      '</ul>',
   },
 };
 
@@ -527,7 +498,6 @@ const MENU = {
   ],
   home: () => [
     [DATA.name + 'ってどんな人？', go('about')],
-    ['今日の歩数', go('steps')],
     ['曲を変えて', go('music')],
     ['マスターと話す', chat],
     ['会員証', go('card')],
@@ -545,10 +515,6 @@ const MENU = {
   hobby: () => [
     ['経歴を聞く', go('career')],
     ['もどる', go('about')],
-  ],
-  steps: () => [
-    ['曲を変えて', go('music')],
-    ['もどる', go('bar')],
   ],
   card: () => [
     [
@@ -572,7 +538,7 @@ const CHAT = [
   ],
   [
     '顔なじみには、少しだけ。……' + DATA.name + 'はね、カレーを焦がしたことがあるんだ。',
-    'カウンターのグラスは、よく歩いた日ほど満ちるんだ。ふしぎだろう。',
+    'カウンターのグラスかい？ あれは、' + DATA.name + 'のぶんさ。いつ来てもいいように、出してあるんだ。',
   ],
   [
     '常連さんだから話すがね。……' + DATA.name + 'が大切にしているのは、「自分にされて嫌なことはしない」ことさ。',
@@ -614,7 +580,6 @@ function show() {
 }
 addEventListener('hashchange', show);
 $('hMaster').onclick = $('hDisc').onclick = go('music');
-$('hGlass').onclick = go('steps');
 $('sound').onclick = () => (playing ? stop() : start(cur));
 addEventListener('keydown', (e) => {
   const b = [...$('menu').children],
@@ -671,7 +636,6 @@ function fit() {
     (e.style.cssText = `left:${(TX + x) * K}px;top:${(CY + y) * K}px;width:${a * K}px;height:${b * K}px`);
   put($('hMaster'), -25, -76, 50, 74);
   put($('hDisc'), -73, -24, 42, 30);
-  put($('hGlass'), 40, -28, 26, 32);
   bgKey = '';
   draw();
 }
@@ -1055,7 +1019,7 @@ function player(g, x, y, t) {
 function glass(g, x, y) {
   const h = 22,
     w = 15,
-    f = Math.round(Math.min(1, today / S.goal) * (h - 4));
+    f = Math.round(0.73 * (h - 4));
   R(g, x - 3, y, w + 6, 2, '#f0dcc0');
   R(g, x - 3, y + 1, w + 6, 1, '#b79c86');
   R(g, x, y - h, w, h, '#2d6a6c');

@@ -8,7 +8,6 @@
   --soft: #d9b3a6;
   --line: #fff1dc;
   --coral: #ff7a66;
-  --teal: #3fb0a0;
 }
 * {
   box-sizing: border-box;
@@ -226,31 +225,6 @@ dd span {
 }
 .big small {
   font-size: 18px;
-}
-
-/* ───────── 歩数の棒グラフ ───────── */
-.bars {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-}
-.bars li {
-  display: grid;
-  grid-template-columns: 3.6em minmax(0, 1fr) 4em;
-  align-items: center;
-  gap: 10px;
-  line-height: 28px;
-}
-.bars i {
-  display: block;
-  height: 14px;
-  background: repeating-linear-gradient(90deg, var(--teal) 0 6px, transparent 6px 8px);
-}
-.bars li:last-child i {
-  background: repeating-linear-gradient(90deg, var(--coral) 0 6px, transparent 6px 8px);
-}
-.bars span:last-child {
-  text-align: right;
 }
 
 /* ───────── 会員証 ───────── */
