@@ -527,12 +527,28 @@ const MENU = {
   ],
   home: () => [
     [DATA.name + 'ってどんな人？', go('about')],
-    ['経歴を聞く', go('career')],
-    ['趣味を聞く', go('hobby')],
     ['今日の歩数', go('steps')],
     ['曲を変えて', go('music')],
     ['マスターと話す', chat],
     ['会員証', go('card')],
+  ],
+  // 経歴と趣味は「るなってどんな人？」の中から開く
+  about: () => [
+    ['経歴を聞く', go('career')],
+    ['趣味を聞く', go('hobby')],
+    ['もどる', go('bar')],
+  ],
+  career: () => [
+    ['趣味を聞く', go('hobby')],
+    ['もどる', go('about')],
+  ],
+  hobby: () => [
+    ['経歴を聞く', go('career')],
+    ['もどる', go('about')],
+  ],
+  steps: () => [
+    ['曲を変えて', go('music')],
+    ['もどる', go('bar')],
   ],
   card: () => [
     [
@@ -592,18 +608,7 @@ function show() {
   const id = location.hash.slice(1),
     v = VIEWS[id];
   panel(v);
-  if (id == 'card') say(v.s, MENU.card());
-  else if (v)
-    say(v.s, [
-      ...Object.keys(VIEWS)
-        .filter((k) => k != id && k != 'card')
-        .map((k) => [
-          { about: DATA.name + 'のこと', career: '経歴', hobby: '趣味', steps: '歩数' }[k],
-          go(k),
-        ]),
-      ['曲を変えて', go('music')],
-      ['もどる', go('bar')],
-    ]);
+  if (v) say(v.s, MENU[id]());
   else if (id == 'music') say('曲かい？ どんな気分か、選んでくれ。', MENU.music());
   else say('さて、ほかに聞きたいことは？', MENU.home());
 }
