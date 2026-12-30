@@ -8,8 +8,8 @@ const DATA = {
       'SNS',
       // url にプロフィールのURLを入れるとリンクになります。空のあいだは「準備中」と出ます
       [
-        { icon: 'instagram', label: 'Instagram', url: '' },
-        { icon: 'x', label: 'X', url: '' },
+        { icon: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/t.runa_1105' },
+        { icon: 'x', label: 'X', url: 'https://x.com/ruppydesu' },
       ],
       '',
     ],
