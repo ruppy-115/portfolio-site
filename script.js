@@ -676,6 +676,22 @@ function bottle(g, x, b, k, c) {
   R(g, x + 1, b - ((h - n) >> 1) - 2, w - 2, 4, '#f6e3c5');
   R(g, x + 2, b - ((h - n) >> 1) - 1, w - 4, 1, d);
 }
+// 月の満ち欠けを角度で返す（0=新月、90=上弦、180=満月、270=下弦）
+function moonAngle(ms) {
+  const d = (ms - Date.UTC(2000, 0, 1, 12)) / 864e5, // 2000年1月1日正午からの日数
+    sin = (deg) => Math.sin((deg * Math.PI) / 180),
+    D = 297.8502 + 12.19074912 * d, // 太陽と月の平均の離れ具合
+    S = 357.5291 + 0.98560028 * d, // 太陽の位置によるずれ
+    M = 134.9634 + 13.06499295 * d, // 月の位置によるずれ
+    a =
+      D +
+      6.289 * sin(M) -
+      2.1 * sin(S) +
+      1.274 * sin(2 * D - M) +
+      0.658 * sin(2 * D) +
+      0.214 * sin(2 * M);
+  return ((a % 360) + 360) % 360;
+}
 function scene() {
   bg.width = W;
   bg.height = H;
@@ -765,11 +781,22 @@ function scene() {
       R(g, wx + x, wy + 25, 1, 1, '#3b3468');
       R(g, wx + x, wy + 43, 1, 1, '#6a4a7c');
     }
+    // 月。いまの満ち欠けに合わせ、影の部分もうっすら見せる
+    const age = moonAngle(Date.now()),
+      edge = Math.cos((age * Math.PI) / 180);
     for (let y = -8; y <= 8; y++)
       for (let x = -8; x <= 8; x++)
-        if (x * x + y * y <= 68 && (x - 4) * (x - 4) + (y + 2) * (y + 2) > 46)
-          R(g, wx + 19 + x, wy + 17 + y, 1, 1, '#fff1c9');
-    for (let i = 0; i < 13; i++) R(g, wx + r() * ww, wy + r() * 34, 1, 1, '#d9d0f0');
+        if (x * x + y * y <= 68) {
+          // 満ちていくときは右から、欠けていくときは左が光る（日本からの見え方）
+          const lit = (age < 180 ? x : -x) > (Math.sqrt(68 - y * y) + 0.3) * edge;
+          R(g, wx + 19 + x, wy + 17 + y, 1, 1, lit ? '#fff1c9' : '#34365f');
+        }
+    for (let i = 0; i < 13; i++) {
+      const x = Math.round(r() * ww),
+        y = Math.round(r() * 34);
+      // 月の上には星を置かない
+      if ((x - 19) ** 2 + (y - 17) ** 2 > 80) R(g, wx + x, wy + y, 1, 1, '#d9d0f0');
+    }
     let x = 0;
     while (x < ww) {
       const w = Math.min(8 + ((r() * 8) | 0), ww - x),
@@ -1069,7 +1096,8 @@ function cat(g, x, y, t) {
   });
 }
 function draw() {
-  const key = [W, H, CX, CY].join();
+  // 開いたままでも月が変わるよう、1時間ごとに背景を描き直す
+  const key = [W, H, CX, CY, Math.floor(Date.now() / 36e5)].join();
   if (key != bgKey) {
     scene();
     bgKey = key;
