@@ -571,17 +571,17 @@ function loadSteps() {
     .catch(() => {});
 }
 function glassTalk() {
-  if (!walk) return `これは、${DATA.name}のぶんさ。たくさん歩いた日は、たくさん用意しておくんだ。`;
+  if (!walk) return `これは、${DATA.name}の席のグラスさ。今日はどこを歩いているんだろうね。`;
   const { steps, ago } = walk,
     r = steps / DATA.steps.goal,
-    n = steps.toLocaleString('ja-JP'),
     day = ['今日', '昨日'][ago] ?? `${ago}日前`,
-    who = `${day}の${DATA.name}は、`;
-  if (r >= 1) return `${who}${n}歩も歩いたみたいだ。だから、たくさん用意してるよ。`;
-  if (r >= 0.5) return `${who}${n}歩、歩いたみたいだ。だから、多めに用意してるよ。`;
-  if (ago) return `${who}${n}歩だったみたいだ。だから、少なめに用意してるよ。`;
-  if (!steps) return `${who}まだ0歩みたいだ。歩いたぶんだけ、用意するとしよう。`;
-  return `${who}まだ${n}歩みたいだ。だから、いまは少なめに用意してるよ。`;
+    // その日が終わるまでは、4,000歩未満に「まだ」をつける
+    head = `${day}の${DATA.name}は、${!ago && r < 0.5 ? 'まだ' : ''}${steps.toLocaleString('ja-JP')}歩。`;
+  if (r >= 1) return `${head}靴底をすり減らした夜には、なみなみの一杯が似合うのさ。`;
+  if (r >= 0.5) return `${head}寄り道の数だけ、お酒は旨くなるものさ。`;
+  if (!steps) return `${head}のんびりする日があっても、いいじゃないか。`;
+  if (ago) return `${head}そんな日は、少なめの一杯をゆっくり味わうのさ。`;
+  return `${head}グラスの余白は、これからの楽しみに取ってあるのさ。`;
 }
 // 窓の月を押したときのセリフ。[この角度まで, セリフ]。角度は moonAngle と同じ
 const MOON = [
