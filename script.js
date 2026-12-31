@@ -404,19 +404,8 @@ const VIEWS = {
   },
 };
 
-// ───────── 来店回数と会員証。ふだんはこのブラウザに保存、合言葉は復活用 ─────────
-const KEY = 'bar-runa',
-  WORD = [
-    'みかづき クロネコ レコード とまりぎ ランプ コースター ほろよい はしご とびら まちあかり あまやどり よふかし ピアノ マッチ ふうりん ほしぞら'.split(
-      ' ',
-    ),
-    'レモン ミント ジンジャー はちみつ シナモン オリーブ チェリー ライム ミルク こおり ココア ぶどう りんご うめ ゆず メロン'.split(
-      ' ',
-    ),
-    'ソーダ ハイボール フィズ トニック サワー ラムネ カクテル モヒート ジュレップ スプリッツ パンチ コーヒー サイダー ロック トディ エール'.split(
-      ' ',
-    ),
-  ];
+// ───────── 来店回数と会員証。回数はこのブラウザに保存 ─────────
+const KEY = 'bar-runa';
 let visits = 1;
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'),
@@ -424,21 +413,6 @@ try {
   visits = Math.min(255, Math.max(1, (o.n | 0) + (n - (o.t || 0) > 36e5 ? 1 : 0)));
   localStorage.setItem(KEY, JSON.stringify({ n: visits, t: n }));
 } catch {}
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ n: visits, t: Date.now() }));
-  } catch {}
-};
-const phrase = (n) => {
-  const a = n >> 4,
-    b = ((n & 15) + a * 5 + 3) & 15;
-  return [WORD[0][a], WORD[1][b], WORD[2][(a * 7 + b * 3 + 5) & 15]].join('・');
-};
-const decode = (t) => {
-  const c = t.normalize('NFKC').replace(/[\s・･、,.]/g, '');
-  for (let n = 1; n < 256; n++) if (phrase(n).replace(/・/g, '') == c) return n;
-  return 0;
-};
 const rank = () => (visits >= 10 ? 3 : visits >= 5 ? 2 : visits >= 2 ? 1 : 0),
   RANK = ['はじめてのお客', '顔なじみ', '常連', 'いちばん奥の席の人'];
 const HELLO = [
@@ -450,43 +424,10 @@ const HELLO = [
 const hello = () => HELLO[rank()].replace('N', DATA.bar).replace('V', visits);
 VIEWS.card = {
   h: '会員証',
-  n: '来店回数はこのブラウザが覚えています。合言葉は、別の端末や記録が消えたとき用です。',
-  s: 'うちの会員証だ。この合言葉を言ってくれれば、どこから来ても思い出すよ。',
-  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p><p>合言葉<strong>${phrase(visits)}</strong></p></div>
- <div class="row"><button id="copy">合言葉をコピー</button></div>
- <label for="word">合言葉を伝える</label><form class="row" id="tell"><input id="word" autocomplete="off" placeholder="例 みかづき・レモン・ソーダ"><button>伝える</button></form>
- <p class="note" style="margin:0">たたき台の確認用：来店回数を変えてみる</p><div class="row" style="margin-bottom:0">${[1, 3, 5, 10].map((n) => `<button data-v="${n}">${n}回目</button>`).join('')}</div>`,
+  n: '来店回数はこのブラウザが覚えています。',
+  s: 'うちの会員証だ。来てくれた回数は、ちゃんと覚えてるよ。',
+  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p></div>`,
 };
-$('panel').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const n = decode($('word').value);
-  if (!n) return say('うーん、聞き覚えのない合言葉だな。もう一度言ってくれるかい？', MENU.card());
-  const up = n > visits;
-  visits = Math.max(visits, n);
-  keep();
-  panel(VIEWS.card);
-  say(
-    up
-      ? `ああ、思い出した！ ${visits}回目のお客さんだ。おかえり。`
-      : `その合言葉は${n}回目のものだね。今はもう${visits}回目だよ。`,
-    MENU.card(),
-  );
-});
-$('panel').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.id == 'copy')
-    navigator.clipboard.writeText(phrase(visits)).then(
-      () => (b.textContent = 'コピーしました'),
-      () => (b.textContent = '文字を選んでコピーしてください'),
-    );
-  if (b.dataset.v) {
-    visits = +b.dataset.v;
-    keep();
-    panel(VIEWS.card);
-    say(hello(), MENU.card());
-  }
-});
 const go = (v) => () => {
   if (location.hash.slice(1) == v) show();
   else location.hash = v;
