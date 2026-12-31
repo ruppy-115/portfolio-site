@@ -7,11 +7,12 @@ let frame = 0;
 function draw() {
   updateBackground();
   screen2d.drawImage(backgroundCanvas, 0, 0);
+  if (isCatOnShelf()) drawCat(screen2d, frame); // 棚はマスターの後ろ
   drawMaster(screen2d, frame);
   drawRecordPlayer(screen2d, frame);
   if (game) game.draw(screen2d);
   else drawStepsGlass(screen2d);
-  if (isCatVisible()) drawCat(screen2d, frame);
+  if (!isCatOnShelf()) drawCat(screen2d, frame);
   if (playing) drawMusicNotes(screen2d, frame);
 }
 
@@ -39,7 +40,7 @@ $('hMaster').onclick = () => {
 $('hDisc').onclick = goTo('music');
 $('hGlass').onclick = () => sayAtHome(glassLine());
 $('hMoon').onclick = () => sayAtHome(moonLine());
-$('hCat').onclick = () => sayAtHome(LINES.cat);
+$('hCat').onclick = () => sayAtHome(isCatOnShelf() ? LINES.catOnShelf : LINES.cat);
 $('sound').onclick = () => (playing ? stopMusic() : startMusic(trackIndex));
 $('line').onclick = skipTyping;
 addEventListener('hashchange', showPage);

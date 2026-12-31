@@ -94,6 +94,7 @@ function drawShelf(g, random) {
   const rows = shelfRows();
   const left = centerX - (shelfW >> 1);
   const top = shelfTop();
+  const catLeft = centerX + catOffset().x; // せまい画面では、猫が寝るところに瓶を置かない
   rect(g, left - 6, top - 8, shelfW + 12, counterY - top + 8, '#5d2a24');
   rect(g, left - 6, top - 8, shelfW + 12, 2, '#a8604a');
   rect(g, left - 9, top - 11, shelfW + 18, 4, '#7c3c30');
@@ -111,7 +112,9 @@ function drawShelf(g, random) {
     }
     for (let x = left + 4; x < left + shelfW - 9;) {
       const shape = (random() * 4) | 0;
-      drawBottle(g, x, y + 30, shape, BOTTLE_COLORS[(random() * 7) | 0]);
+      const colors = BOTTLE_COLORS[(random() * 7) | 0];
+      const isCatSpot = isCatOnShelf() && i === rows - 1 && x > catLeft - 8 && x < catLeft + 52;
+      if (!isCatSpot) drawBottle(g, x, y + 30, shape, colors);
       x += 9 + ((random() * 4) | 0) + (random() < 0.12 ? 7 : 0);
     }
     rect(g, left, y + 30, shelfW, 3, '#8a4a38');
