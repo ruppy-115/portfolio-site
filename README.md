@@ -2,7 +2,7 @@
 
 昔のゲーム風のドット絵のバーで、マスターと話しながら、るなの自己紹介を見ていくサイトです。
 
-**https://ruppy-115.github.io/portfolio-site/**
+**https://runa-portfolio.com**
 
 ![BAR rivage の店内](docs/bar.png)
 
@@ -124,4 +124,4 @@
 
 ほかのファイルの役割は、`index.html` の下のほうに一覧があります。
 
-手元で見るときは、`index.html` をブラウザで開くだけです。`main` にマージすると、GitHub Pages で公開されます。
+手元で見るときは、`index.html` をブラウザで開くだけです。`main` にマージすると、GitHub Pages で公開されます。独自ドメイン（`runa-portfolio.com`）は `CNAME` ファイルで設定しているので、消さないでください。
