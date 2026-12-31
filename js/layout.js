@@ -48,8 +48,8 @@ function placeButtons() {
   place('hMaster', -25, -76, 50, 74);
   place('hDisc', -73, -24, 42, 30);
   place('hGlass', 40, -28, 26, 32);
-  place('hCat', 84, -24, 52, 30);
-  $('hCat').hidden = !isCatVisible();
+  if (isCatOnShelf()) place('hCat', -73, -54, 48, 29);
+  else place('hCat', 84, -24, 52, 30);
   // 窓の左上のガラス。月が画面の外にあるときは押せなくする
   const moonX = windowOffsetX();
   place('hMoon', moonX, WINDOW_TOP, 31, 32);

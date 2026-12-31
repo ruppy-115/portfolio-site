@@ -215,9 +215,13 @@ function stepsGlassLevel(range) {
 }
 
 // ───────── 猫 ─────────
-const isCatVisible = () => view.width > 250; // せまい画面には、猫の席がない
+// せまい画面ではカウンターに席がないので、酒棚のいちばん下の段で寝る
+const isCatOnShelf = () => view.width <= 250;
+// マスターとカウンターから見た、猫の絵の左上
+const catOffset = () => (isCatOnShelf() ? { x: -73, y: -54 } : { x: 84, y: -23 });
 function drawCat(g, frame) {
-  drawOutlined(g, 54, 30, view.centerX + 84, view.counterY - 23, (sprite) => {
+  const { x: offsetX, y: offsetY } = catOffset();
+  drawOutlined(g, 54, 30, view.centerX + offsetX, view.counterY + offsetY, (sprite) => {
     const dot = (x, y, w, h, color) => rect(sprite, x, y + 1, w, h, color);
     const fur = '#4d4258';
     const furLight = '#7a6b88';
