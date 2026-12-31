@@ -1113,18 +1113,17 @@ function player(g, x, y, t) {
 function glass(g, x, y) {
   const h = 22,
     w = 15,
-    f = Math.round((walk ? Math.min(1, walk.steps / DATA.steps.goal) : 0.73) * (h - 4));
+    // お酒の高さ。0歩でも空にはせず、6ドットは入れておく
+    f = walk ? 6 + Math.round(Math.min(1, walk.steps / DATA.steps.goal) * (h - 10)) : 13;
   R(g, x - 3, y, w + 6, 2, '#f0dcc0');
   R(g, x - 3, y + 1, w + 6, 1, '#b79c86');
   R(g, x, y - h, w, h, '#2d6a6c');
   R(g, x + 1, y - 2 - f, w - 2, f, '#f2a24b');
   R(g, x + w - 4, y - 2 - f, 3, f, '#c86f35');
-  if (f) R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
-  if (f > 5) {
-    // 氷
-    R(g, x + 4, y - f, 4, 4, '#ffd08a');
-    R(g, x + 4, y - f, 3, 1, '#fff6da');
-  }
+  R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
+  // 氷
+  R(g, x + 4, y - f, 4, 4, '#ffd08a');
+  R(g, x + 4, y - f, 3, 1, '#fff6da');
   R(g, x, y - h, 1, h, '#c4f0ea');
   R(g, x + w - 1, y - h, 1, h, '#7cc4bd');
   R(g, x, y - 2, w, 2, '#a5ded6');
