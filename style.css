@@ -242,33 +242,18 @@ dd span {
 #card .big {
   font-size: 40px;
 }
-#card strong {
-  display: block;
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.4;
-  margin-top: 6px;
-}
 .row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 6px 0 14px;
 }
-.row button,
-input {
+.row button {
   border: 2px solid var(--line);
   padding: 0 14px;
 }
 .row button:hover {
   background: var(--wine);
-}
-input {
-  flex: 1 1 200px;
-  font: inherit;
-  color: inherit;
-  background: #120610;
-  min-height: 44px;
 }
 
 /* ───────── 画面が小さいときの調整 ───────── */
