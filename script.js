@@ -413,11 +413,6 @@ try {
   visits = Math.min(255, Math.max(1, (o.n | 0) + (n - (o.t || 0) > 36e5 ? 1 : 0)));
   localStorage.setItem(KEY, JSON.stringify({ n: visits, t: n }));
 } catch {}
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ n: visits, t: Date.now() }));
-  } catch {}
-};
 const rank = () => (visits >= 10 ? 3 : visits >= 5 ? 2 : visits >= 2 ? 1 : 0),
   RANK = ['はじめてのお客', '顔なじみ', '常連', 'いちばん奥の席の人'];
 const HELLO = [
@@ -431,19 +426,8 @@ VIEWS.card = {
   h: '会員証',
   n: '来店回数はこのブラウザが覚えています。',
   s: 'うちの会員証だ。来てくれた回数は、ちゃんと覚えてるよ。',
-  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p></div>
- <p class="note" style="margin:0">たたき台の確認用：来店回数を変えてみる</p><div class="row" style="margin-bottom:0">${[1, 3, 5, 10].map((n) => `<button data-v="${n}">${n}回目</button>`).join('')}</div>`,
+  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p></div>`,
 };
-$('panel').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.v) {
-    visits = +b.dataset.v;
-    keep();
-    panel(VIEWS.card);
-    say(hello(), MENU.card());
-  }
-});
 const go = (v) => () => {
   if (location.hash.slice(1) == v) show();
   else location.hash = v;
