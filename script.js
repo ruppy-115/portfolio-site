@@ -600,6 +600,7 @@ const moonTalk = () => {
   const a = moonAngle(Date.now());
   return MOON.find(([to]) => a < to)[1];
 };
+let game = null; // 遊んでいるあいだだけ、ミニゲームの中身が入る（game.js）
 let ci = 0;
 function chat() {
   const c = CHAT[rank()];
@@ -622,6 +623,7 @@ function panel(v) {
   fit();
 }
 function show() {
+  game?.end();
   const id = location.hash.slice(1),
     v = VIEWS[id];
   panel(v);
@@ -1066,6 +1068,7 @@ function master(s, t) {
     p(-6, -15, 6, 6, skin);
     p(-6, -10, 6, 1, sh);
   }
+  if (game) return; // ゲーム中の右手は、ボトルを持つ
   p(8, -15 + wipe, 14, 7, ss);
   p(8, -9 + wipe, 14, 1, '#a88e9b');
   p(7, -15 + wipe, 2, 7, '#b5342f');
@@ -1171,7 +1174,8 @@ function draw() {
   g.drawImage(bg, 0, 0);
   outlined(g, 64, 80, CX - 32, CY - 80, (s) => master(s, t));
   player(g, CX - 71, CY + 4, t);
-  glass(g, CX + 45, CY + 4);
+  if (game) game.draw(g);
+  else glass(g, CX + 45, CY + 4);
   if (W > 250) cat(g, CX + 84, CY + 4, t);
   // 手前に残る影と音符
   if (playing)
