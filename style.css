@@ -8,6 +8,7 @@
   --soft: #d9b3a6;
   --line: #fff1dc;
   --coral: #ff7a66;
+  --hover: #ffc9b8;
 }
 * {
   box-sizing: border-box;
@@ -158,11 +159,11 @@ h1 {
   opacity: 0;
 }
 #menu button:hover {
-  color: #ffc9b8;
+  color: var(--hover);
 }
 #menu button:focus-visible {
   outline: 0;
-  background: #4a1626;
+  background: var(--wine);
 }
 
 /* ───────── 自己紹介・経歴・趣味などのパネル ───────── */
@@ -172,9 +173,6 @@ h1 {
   width: min(500px, 54%);
   padding: 18px 22px 20px;
   overflow-y: auto;
-}
-#panel[hidden] {
-  display: none;
 }
 h2 {
   font-size: 26px;
@@ -220,7 +218,7 @@ dd {
   shape-rendering: crispEdges;
 }
 a.sns:hover {
-  color: #ffc9b8;
+  color: var(--hover);
 }
 .sns.off {
   color: var(--soft);
@@ -230,14 +228,6 @@ dd span {
   color: var(--soft);
   font-size: 15px;
   line-height: 1.55;
-}
-.big {
-  font-size: 46px;
-  line-height: 1.1;
-  margin: 0;
-}
-.big small {
-  font-size: 18px;
 }
 
 /* ───────── 会員証 ───────── */
@@ -254,6 +244,9 @@ dd span {
 }
 #card .big {
   font-size: 40px;
+}
+#card small {
+  font-size: 18px;
 }
 
 /* ───────── 画面が小さいときの調整 ───────── */
