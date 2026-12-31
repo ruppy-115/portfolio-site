@@ -55,6 +55,19 @@ button {
 .hit {
   position: absolute;
   padding: 0;
+  touch-action: manipulation; /* 連打で画面が拡大されないように */
+}
+/* ミニゲーム中、押しているあいだ注ぐところ。店内全体と、選択肢の「注ぐ」 */
+#hPour {
+  inset: 0;
+  width: 100%;
+}
+#hPour,
+#menu .pour {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .win {
   position: absolute;
