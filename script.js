@@ -404,19 +404,8 @@ const VIEWS = {
   },
 };
 
-// ───────── 来店回数と会員証。ふだんはこのブラウザに保存、合言葉は復活用 ─────────
-const KEY = 'bar-runa',
-  WORD = [
-    'みかづき クロネコ レコード とまりぎ ランプ コースター ほろよい はしご とびら まちあかり あまやどり よふかし ピアノ マッチ ふうりん ほしぞら'.split(
-      ' ',
-    ),
-    'レモン ミント ジンジャー はちみつ シナモン オリーブ チェリー ライム ミルク こおり ココア ぶどう りんご うめ ゆず メロン'.split(
-      ' ',
-    ),
-    'ソーダ ハイボール フィズ トニック サワー ラムネ カクテル モヒート ジュレップ スプリッツ パンチ コーヒー サイダー ロック トディ エール'.split(
-      ' ',
-    ),
-  ];
+// ───────── 来店回数と会員証。回数はこのブラウザに保存 ─────────
+const KEY = 'bar-runa';
 let visits = 1;
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'),
@@ -424,21 +413,6 @@ try {
   visits = Math.min(255, Math.max(1, (o.n | 0) + (n - (o.t || 0) > 36e5 ? 1 : 0)));
   localStorage.setItem(KEY, JSON.stringify({ n: visits, t: n }));
 } catch {}
-const keep = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ n: visits, t: Date.now() }));
-  } catch {}
-};
-const phrase = (n) => {
-  const a = n >> 4,
-    b = ((n & 15) + a * 5 + 3) & 15;
-  return [WORD[0][a], WORD[1][b], WORD[2][(a * 7 + b * 3 + 5) & 15]].join('・');
-};
-const decode = (t) => {
-  const c = t.normalize('NFKC').replace(/[\s・･、,.]/g, '');
-  for (let n = 1; n < 256; n++) if (phrase(n).replace(/・/g, '') == c) return n;
-  return 0;
-};
 const rank = () => (visits >= 10 ? 3 : visits >= 5 ? 2 : visits >= 2 ? 1 : 0),
   RANK = ['はじめてのお客', '顔なじみ', '常連', 'いちばん奥の席の人'];
 const HELLO = [
@@ -450,43 +424,10 @@ const HELLO = [
 const hello = () => HELLO[rank()].replace('N', DATA.bar).replace('V', visits);
 VIEWS.card = {
   h: '会員証',
-  n: '来店回数はこのブラウザが覚えています。合言葉は、別の端末や記録が消えたとき用です。',
-  s: 'うちの会員証だ。この合言葉を言ってくれれば、どこから来ても思い出すよ。',
-  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p><p>合言葉<strong>${phrase(visits)}</strong></p></div>
- <div class="row"><button id="copy">合言葉をコピー</button></div>
- <label for="word">合言葉を伝える</label><form class="row" id="tell"><input id="word" autocomplete="off" placeholder="例 みかづき・レモン・ソーダ"><button>伝える</button></form>
- <p class="note" style="margin:0">たたき台の確認用：来店回数を変えてみる</p><div class="row" style="margin-bottom:0">${[1, 3, 5, 10].map((n) => `<button data-v="${n}">${n}回目</button>`).join('')}</div>`,
+  n: '来店回数はこのブラウザが覚えています。',
+  s: 'うちの会員証だ。来てくれた回数は、ちゃんと覚えてるよ。',
+  b: () => `<div id="card"><p>${esc(DATA.bar)}　${RANK[rank()]}</p><p class="big">${visits}<small> 回目の来店</small></p></div>`,
 };
-$('panel').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const n = decode($('word').value);
-  if (!n) return say('うーん、聞き覚えのない合言葉だな。もう一度言ってくれるかい？', MENU.card());
-  const up = n > visits;
-  visits = Math.max(visits, n);
-  keep();
-  panel(VIEWS.card);
-  say(
-    up
-      ? `ああ、思い出した！ ${visits}回目のお客さんだ。おかえり。`
-      : `その合言葉は${n}回目のものだね。今はもう${visits}回目だよ。`,
-    MENU.card(),
-  );
-});
-$('panel').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.id == 'copy')
-    navigator.clipboard.writeText(phrase(visits)).then(
-      () => (b.textContent = 'コピーしました'),
-      () => (b.textContent = '文字を選んでコピーしてください'),
-    );
-  if (b.dataset.v) {
-    visits = +b.dataset.v;
-    keep();
-    panel(VIEWS.card);
-    say(hello(), MENU.card());
-  }
-});
 const go = (v) => () => {
   if (location.hash.slice(1) == v) show();
   else location.hash = v;
@@ -571,30 +512,30 @@ function loadSteps() {
     .catch(() => {});
 }
 function glassTalk() {
-  if (!walk) return `これは、${DATA.name}のぶんさ。たくさん歩いた日は、たくさん用意しておくんだ。`;
+  if (!walk) return `これは、${DATA.name}の席のグラスさ。今日はどこを歩いているんだろうね。`;
   const { steps, ago } = walk,
     r = steps / DATA.steps.goal,
-    n = steps.toLocaleString('ja-JP'),
     day = ['今日', '昨日'][ago] ?? `${ago}日前`,
-    who = `${day}の${DATA.name}は、`;
-  if (r >= 1) return `${who}${n}歩も歩いたみたいだ。だから、たくさん用意してるよ。`;
-  if (r >= 0.5) return `${who}${n}歩、歩いたみたいだ。だから、多めに用意してるよ。`;
-  if (ago) return `${who}${n}歩だったみたいだ。だから、少なめに用意してるよ。`;
-  if (!steps) return `${who}まだ0歩みたいだ。歩いたぶんだけ、用意するとしよう。`;
-  return `${who}まだ${n}歩みたいだ。だから、いまは少なめに用意してるよ。`;
+    // その日が終わるまでは、4,000歩未満に「まだ」をつける
+    head = `${day}の${DATA.name}は、${!ago && r < 0.5 ? 'まだ' : ''}${steps.toLocaleString('ja-JP')}歩。`;
+  if (r >= 1) return `${head}靴底をすり減らした夜には、なみなみの一杯が似合うのさ。`;
+  if (r >= 0.5) return `${head}寄り道の数だけ、お酒は旨くなるものさ。`;
+  if (!steps) return `${head}のんびりする日があっても、いいじゃないか。`;
+  if (ago) return `${head}そんな日は、少なめの一杯をゆっくり味わうのさ。`;
+  return `${head}グラスの余白は、これからの楽しみに取ってあるのさ。`;
 }
 // 窓の月を押したときのセリフ。[この角度まで, セリフ]。角度は moonAngle と同じ
 const MOON = [
-  [10, '今夜は新月だね。見えなくても、月はちゃんとそこにいるよ。'],
-  [50, '三日月だね。細いけれど、いい光だ。'],
-  [80, '少しずつ満ちてきたね。もうすぐ、上弦の月だ。'],
-  [100, '上弦の月だね。ちょうど半分、ここから満ちていくんだ。'],
-  [170, 'ふくらんできたね。満月まで、もう少しだ。'],
-  [190, '満月だね。こんな夜は、ゆっくりしていくといい。'],
-  [260, '満月を過ぎて、少しずつ欠けていくところだね。'],
-  [280, '下弦の月だね。ちょうど半分、ここから細くなっていくんだ。'],
-  [350, '細くなってきたね。もうすぐ、新月だ。'],
-  [360, '今夜は新月だね。見えなくても、月はちゃんとそこにいるよ。'],
+  [10, '今夜は新月だね。月も、誰かとこっそり逢いたい夜があるのさ。'],
+  [50, '三日月だね。夜がそっと、微笑んでるのさ。'],
+  [80, '月が夜ごとに、少しずつ素顔を見せてくれる。急かすのは野暮ってものさ。'],
+  [100, '上弦の月だね。残りの半分は、これからの楽しみに取ってあるのさ。'],
+  [170, '月もずいぶん丸くなった。今夜は、灯りを少し落としておこうか。'],
+  [190, '満月だね。……月が綺麗ですね、なんて。言う相手は選ぶんだよ。'],
+  [260, '少し欠けた月もいい。完璧じゃないほうが、目を離せなくなる。'],
+  [280, '下弦の月だね。夜更けにしか昇らない。夜ふかしした人だけの、ごほうびさ。'],
+  [350, '細くなってきたね。別れ際の月は、いつもより綺麗に見えるものさ。'],
+  [360, '今夜は新月だね。月も、誰かとこっそり逢いたい夜があるのさ。'],
 ];
 const moonTalk = () => {
   const a = moonAngle(Date.now());
@@ -1116,18 +1057,17 @@ function player(g, x, y, t) {
 function glass(g, x, y) {
   const h = 22,
     w = 15,
-    f = Math.round((walk ? Math.min(1, walk.steps / DATA.steps.goal) : 0.73) * (h - 4));
+    // お酒の高さ。0歩でも空にはせず、6ドットは入れておく
+    f = walk ? 6 + Math.round(Math.min(1, walk.steps / DATA.steps.goal) * (h - 10)) : 13;
   R(g, x - 3, y, w + 6, 2, '#f0dcc0');
   R(g, x - 3, y + 1, w + 6, 1, '#b79c86');
   R(g, x, y - h, w, h, '#2d6a6c');
   R(g, x + 1, y - 2 - f, w - 2, f, '#f2a24b');
   R(g, x + w - 4, y - 2 - f, 3, f, '#c86f35');
-  if (f) R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
-  if (f > 5) {
-    // 氷
-    R(g, x + 4, y - f, 4, 4, '#ffd08a');
-    R(g, x + 4, y - f, 3, 1, '#fff6da');
-  }
+  R(g, x + 1, y - 2 - f, w - 2, 1, '#ffe0a0');
+  // 氷
+  R(g, x + 4, y - f, 4, 4, '#ffd08a');
+  R(g, x + 4, y - f, 3, 1, '#fff6da');
   R(g, x, y - h, 1, h, '#c4f0ea');
   R(g, x + w - 1, y - h, 1, h, '#7cc4bd');
   R(g, x, y - 2, w, 2, '#a5ded6');
