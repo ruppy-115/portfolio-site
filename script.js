@@ -500,7 +500,7 @@ const MENU = {
         home('それじゃ、一曲。……さて、何の話をしようか。');
       },
     ],
-    ['静かに飲みたい', () => home('承知した。聴きたくなったら、声をかけてくれ。')],
+    ['静かに飲みたい', () => home('承知した。聴きたくなったら、レコードを押してくれ。')],
   ],
   home: () => [
     [DATA.name + 'ってどんな人？', go('about')],
@@ -603,7 +603,7 @@ const moonTalk = () => {
 let ci = 0;
 function chat() {
   const c = CHAT[rank()];
-  say(c[ci++ % c.length], MENU.home());
+  home(c[ci++ % c.length]);
 }
 function home(t) {
   if (location.hash && location.hash != '#bar') {
@@ -630,9 +630,11 @@ function show() {
   else say('さて、ほかに聞きたいことは？', MENU.home());
 }
 addEventListener('hashchange', show);
-$('hMaster').onclick = $('hDisc').onclick = go('music');
+$('hMaster').onclick = chat;
+$('hDisc').onclick = go('music');
 $('hGlass').onclick = () => home(glassTalk());
 $('hMoon').onclick = () => home(moonTalk());
+$('hCat').onclick = () => home('この子は、うちの常連なんだよ。いつもその席で、うとうとしてるのさ。');
 $('sound').onclick = () => (playing ? stop() : start(cur));
 addEventListener('keydown', (e) => {
   const b = [...$('menu').children],
@@ -690,6 +692,8 @@ function fit() {
   put($('hMaster'), -25, -76, 50, 74);
   put($('hDisc'), -73, -24, 42, 30);
   put($('hGlass'), 40, -28, 26, 32);
+  put($('hCat'), 84, -24, 52, 30);
+  $('hCat').hidden = W <= 250; // 猫がいない幅では押せなくする
   // 窓の左上のガラス。月が画面の外にあるときは押せなくする
   const mx = Math.min(178, W - 14) / 2 + 22;
   put($('hMoon'), mx, -116, 31, 32);
