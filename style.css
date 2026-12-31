@@ -30,6 +30,27 @@ body {
   overflow: hidden;
 }
 
+/* ───────── ロード画面 ───────── */
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  background: #000;
+  cursor: pointer;
+}
+#loading[hidden] {
+  display: none;
+}
+#loading canvas {
+  position: static;
+}
+#loading.closing {
+  opacity: 0;
+  transition: opacity 0.3s steps(4); /* 時間は loading.js の LOADING_FADE とそろえる */
+}
+
 /* ───────── 店内（画面全体とドット絵） ───────── */
 #stage {
   position: relative;

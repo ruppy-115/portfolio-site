@@ -62,14 +62,20 @@ setInterval(animate, 100);
 loadSteps();
 setInterval(loadSteps, 10 * 60 * 1000); // 10分ごとに読み直す
 new ResizeObserver(fit).observe($('stage'));
-// フォントが届いたら、看板の文字を描き直す
-document.fonts
-  ?.load('16px DotGothic16', DATA.bar)
-  .then(fit)
-  .catch(() => {});
 
-if (VIEWS[currentPage()] || currentPage() === 'music') showPage();
-else {
-  say(HELLO[rank()](visits), MENU.hello());
-  fit();
-}
+// フォントが届いたら、看板の文字を描き直す。最初のセリフの文字も、ここで読んでおく
+const hello = HELLO[rank()](visits);
+fontSheet
+  .then(() => document.fonts?.load('16px DotGothic16', DATA.bar + hello))
+  .then(fit)
+  .catch(() => {})
+  .then(() => (loadingReady = true));
+
+// ロード画面が消えたら、マスターが話しはじめる
+loadingDone.then(() => {
+  if (VIEWS[currentPage()] || currentPage() === 'music') showPage();
+  else {
+    say(hello, MENU.hello());
+    fit();
+  }
+});
