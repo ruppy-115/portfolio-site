@@ -5,10 +5,13 @@
   <title>BAR rivage</title>
   <meta name="claude:search" content="昔のゲーム風ドット絵のバーで、マスターと会話しながら自己紹介・経歴・趣味を見ていくプロフィールサイト。マスターに声をかけると話が聞け、レコードを押すと曲を選べる。来店回数が増えると話が深くなる。会員証で来店回数を見られる。Pixel-art bar portfolio, retro RPG style personal site.">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- ロード画面。ほかの読み込みを待たずに出すので、この2つだけ先に読み込む -->
+  <div id="loading" role="status" aria-label="読み込み中" hidden><canvas id="loadingCv" aria-hidden="true"></canvas></div>
+  <script src="js/util.js"></script><!-- 小さな道具 -->
+  <script src="js/loading.js"></script><!-- ロード画面と、文字のフォント -->
   <main id="stage">
     <h1>BAR rivage 自己紹介サイト</h1>
     <canvas id="cv" aria-hidden="true"></canvas>
@@ -32,7 +35,6 @@
   <script src="js/lines.js"></script><!-- マスターのセリフ -->
   <script src="js/tracks.js"></script><!-- 曲の譜面 -->
   <!-- しくみ -->
-  <script src="js/util.js"></script><!-- 小さな道具 -->
   <script src="js/visits.js"></script><!-- 来店回数 -->
   <script src="js/steps.js"></script><!-- 歩数 -->
   <script src="js/moon.js"></script><!-- 月の満ち欠け -->
