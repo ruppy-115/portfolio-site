@@ -26,7 +26,25 @@
       <div id="menu"></div>
     </section>
   </main>
-  <script src="script.js"></script>
-  <script src="game.js"></script>
+  <!-- 上から順に読み込む。main.js は、ほかのファイルを全部使うので最後 -->
+  <!-- 内容を変えるときは、この3つ -->
+  <script src="js/data.js"></script><!-- 自己紹介・経歴・趣味 -->
+  <script src="js/lines.js"></script><!-- マスターのセリフ -->
+  <script src="js/tracks.js"></script><!-- 曲の譜面 -->
+  <!-- しくみ -->
+  <script src="js/util.js"></script><!-- 小さな道具 -->
+  <script src="js/visits.js"></script><!-- 来店回数 -->
+  <script src="js/steps.js"></script><!-- 歩数 -->
+  <script src="js/moon.js"></script><!-- 月の満ち欠け -->
+  <script src="js/music.js"></script><!-- 音楽 -->
+  <script src="js/panel.js"></script><!-- 自己紹介などのパネル -->
+  <script src="js/talk.js"></script><!-- 会話と選択肢 -->
+  <!-- ドット絵 -->
+  <script src="js/pixel.js"></script><!-- 描く道具 -->
+  <script src="js/background.js"></script><!-- 店内の背景 -->
+  <script src="js/characters.js"></script><!-- マスター・猫・レコード・グラス -->
+  <script src="js/layout.js"></script><!-- 大きさと位置 -->
+  <script src="js/game.js"></script><!-- ミニゲーム -->
+  <script src="js/main.js"></script><!-- はじまり -->
 </body>
 </html>
