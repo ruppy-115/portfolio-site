@@ -500,7 +500,7 @@ const MENU = {
         home('それじゃ、一曲。……さて、何の話をしようか。');
       },
     ],
-    ['静かに飲みたい', () => home('承知した。聴きたくなったら、声をかけてくれ。')],
+    ['静かに飲みたい', () => home('承知した。聴きたくなったら、レコードを押してくれ。')],
   ],
   home: () => [
     [DATA.name + 'ってどんな人？', go('about')],
@@ -571,20 +571,39 @@ function loadSteps() {
     .catch(() => {});
 }
 function glassTalk() {
-  if (!walk) return `これは、${DATA.name}のぶんさ。いつ来てもいいように、出してあるんだ。`;
+  if (!walk) return `これは、${DATA.name}のぶんさ。たくさん歩いた日は、たくさん用意しておくんだ。`;
   const { steps, ago } = walk,
     r = steps / DATA.steps.goal,
     n = steps.toLocaleString('ja-JP'),
-    day = ['今日', '昨日'][ago] ?? `${ago}日前`;
-  if (r >= 1) return `${day}の${DATA.name}は、${n}歩。よく歩いたから、なみなみだ。`;
-  if (ago) return `${day}の${DATA.name}は、${n}歩。${r >= 0.5 ? 'わるくない量だろう。' : 'のんびりした日もあるさ。'}`;
-  if (r >= 0.5) return `今日の${DATA.name}は、いまのところ${n}歩。折り返しは、過ぎたようだな。`;
-  return `今日の${DATA.name}は、いまのところ${n}歩。グラスは、まだこれからさ。`;
+    day = ['今日', '昨日'][ago] ?? `${ago}日前`,
+    who = `${day}の${DATA.name}は、`;
+  if (r >= 1) return `${who}${n}歩も歩いたみたいだ。だから、たくさん用意してるよ。`;
+  if (r >= 0.5) return `${who}${n}歩、歩いたみたいだ。だから、多めに用意してるよ。`;
+  if (ago) return `${who}${n}歩だったみたいだ。だから、少なめに用意してるよ。`;
+  if (!steps) return `${who}まだ0歩みたいだ。歩いたぶんだけ、用意するとしよう。`;
+  return `${who}まだ${n}歩みたいだ。だから、いまは少なめに用意してるよ。`;
 }
+// 窓の月を押したときのセリフ。[この角度まで, セリフ]。角度は moonAngle と同じ
+const MOON = [
+  [10, '今夜は新月だね。見えなくても、月はちゃんとそこにいるよ。'],
+  [50, '三日月だね。細いけれど、いい光だ。'],
+  [80, '少しずつ満ちてきたね。もうすぐ、上弦の月だ。'],
+  [100, '上弦の月だね。ちょうど半分、ここから満ちていくんだ。'],
+  [170, 'ふくらんできたね。満月まで、もう少しだ。'],
+  [190, '満月だね。こんな夜は、ゆっくりしていくといい。'],
+  [260, '満月を過ぎて、少しずつ欠けていくところだね。'],
+  [280, '下弦の月だね。ちょうど半分、ここから細くなっていくんだ。'],
+  [350, '細くなってきたね。もうすぐ、新月だ。'],
+  [360, '今夜は新月だね。見えなくても、月はちゃんとそこにいるよ。'],
+];
+const moonTalk = () => {
+  const a = moonAngle(Date.now());
+  return MOON.find(([to]) => a < to)[1];
+};
 let ci = 0;
 function chat() {
   const c = CHAT[rank()];
-  say(c[ci++ % c.length], MENU.home());
+  home(c[ci++ % c.length]);
 }
 function home(t) {
   if (location.hash && location.hash != '#bar') {
@@ -611,8 +630,11 @@ function show() {
   else say('さて、ほかに聞きたいことは？', MENU.home());
 }
 addEventListener('hashchange', show);
-$('hMaster').onclick = $('hDisc').onclick = go('music');
+$('hMaster').onclick = chat;
+$('hDisc').onclick = go('music');
 $('hGlass').onclick = () => home(glassTalk());
+$('hMoon').onclick = () => home(moonTalk());
+$('hCat').onclick = () => home('この子は、うちの常連なんだよ。いつもその席で、うとうとしてるのさ。');
 $('sound').onclick = () => (playing ? stop() : start(cur));
 addEventListener('keydown', (e) => {
   const b = [...$('menu').children],
@@ -670,6 +692,12 @@ function fit() {
   put($('hMaster'), -25, -76, 50, 74);
   put($('hDisc'), -73, -24, 42, 30);
   put($('hGlass'), 40, -28, 26, 32);
+  put($('hCat'), 84, -24, 52, 30);
+  $('hCat').hidden = W <= 250; // 猫がいない幅では押せなくする
+  // 窓の左上のガラス。月が画面の外にあるときは押せなくする
+  const mx = Math.min(178, W - 14) / 2 + 22;
+  put($('hMoon'), mx, -116, 31, 32);
+  $('hMoon').hidden = TX + mx + 19 >= W;
   bgKey = '';
   draw();
 }
