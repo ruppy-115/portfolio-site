@@ -270,9 +270,10 @@
     }
     // 点数
     if (state == 'done' || state == 'spill') {
-      R(g, x - 26, CY - 110, 52, 24, '#fff1dc');
-      R(g, x - 25, CY - 109, 50, 22, '#26101f');
-      text(g, score + '点', x, CY - 108, '#fff1dc');
+      const sx = Math.min(x, W - 29); // せまい画面でもはみ出さないように
+      R(g, sx - 26, CY - 110, 52, 24, '#fff1dc');
+      R(g, sx - 25, CY - 109, 50, 22, '#26101f');
+      text(g, score + '点', sx, CY - 108, '#fff1dc');
     }
   }
 
